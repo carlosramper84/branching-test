@@ -27,9 +27,9 @@ jobs:
           echo "Hola desde GitHub Actions" > output/mensaje.txt
 
       # Sube el archivo como artifact para que pueda ser usado en otros jobs.
-      # Nota: se usa v3 intencionalmente para tu experimento de upgrade a v4.
+      # Nota: actualizado a v4 porque v3 ya fue deprecado y bloqueado por GitHub.
       - name: Upload artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           # Nombre logico del artifact dentro de GitHub Actions.
           name: demo-artifact
@@ -48,7 +48,7 @@ jobs:
     steps:
       # Descarga el artifact por nombre y lo deja en la carpeta downloaded.
       - name: Download artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: demo-artifact
           path: downloaded
