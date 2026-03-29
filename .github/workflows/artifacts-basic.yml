@@ -18,7 +18,7 @@ jobs:
     steps:
       # Clona el repositorio en el runner para que los pasos tengan contexto del proyecto.
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       # Crea un archivo "hola mundo" dentro de la carpeta output.
       - name: Create output file
