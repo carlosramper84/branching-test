@@ -1,0 +1,60 @@
+# Nombre visible del workflow en la pestaña Actions de GitHub.
+name: Artifacts Basic Demo
+
+# Disparadores del workflow:
+# - workflow_dispatch: permite ejecutarlo manualmente.
+# - push a main: se ejecuta automaticamente al subir cambios a main.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+# Definicion de jobs (tareas) que corren en runners de GitHub.
+jobs:
+  # Job 1: construye un archivo de ejemplo y lo publica como artifact.
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      # Clona el repositorio en el runner para que los pasos tengan contexto del proyecto.
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      # Crea un archivo "hola mundo" dentro de la carpeta output.
+      - name: Create output file
+        run: |
+          mkdir -p output
+          echo "Hola desde GitHub Actions" > output/mensaje.txt
+
+      # Sube el archivo como artifact para que pueda ser usado en otros jobs.
+      # Nota: se usa v3 intencionalmente para tu experimento de upgrade a v4.
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          # Nombre logico del artifact dentro de GitHub Actions.
+          name: demo-artifact
+          # Ruta del archivo a subir.
+          path: output/mensaje.txt
+          # Falla el job si no existe el archivo.
+          if-no-files-found: error
+          # Dias de retencion del artifact.
+          retention-days: 7
+
+  # Job 2: descarga el artifact publicado por el job anterior y valida su contenido.
+  download-and-check:
+    runs-on: ubuntu-latest
+    # Dependencia explicita: este job solo inicia cuando build-and-upload termina bien.
+    needs: build-and-upload
+    steps:
+      # Descarga el artifact por nombre y lo deja en la carpeta downloaded.
+      - name: Download artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: demo-artifact
+          path: downloaded
+
+      # Muestra por consola el contenido del archivo descargado.
+      - name: Show downloaded file
+        run: |
+          echo "Contenido descargado:"
+          cat downloaded/mensaje.txt
